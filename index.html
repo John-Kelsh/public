@@ -1,221 +1,460 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>john-kelsh · eine Seite, null Frameworks</title>
-  <meta name="description" content="Eine statische HTML-Seite auf GitHub Pages. Kein Build, kein Framework, nur Text und ein bisschen JavaScript.">
-  <style>
-    :root {
-      --bg: #0f1115;
-      --fg: #e6e8eb;
-      --dim: #9aa3ad;
-      --accent: #7ee0a3;
-      --card: #171a21;
-      --border: #262b34;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--fg);
-      font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      justify-content: center;
-      padding: 48px 20px 80px;
-    }
-    main { width: 100%; max-width: 680px; }
-    header { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
-    .kicker {
-      font-size: 12px;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--dim);
-      margin: 0 0 8px;
-    }
-    h1 { font-size: 30px; line-height: 1.25; margin: 0 0 10px; }
-    h1 span { color: var(--accent); }
-    .status {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--dim);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 12px;
-    }
-    .dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-    }
-    section { margin-top: 32px; }
-    h2 { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 0 0 12px; }
-    p { margin: 0 0 12px; }
-    a { color: var(--accent); }
-    code, .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: .92em;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 1px 6px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
-    }
-    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-    .clock { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .clock .tz { font-size: 13px; color: var(--dim); font-weight: 400; }
-    button {
-      font: inherit;
-      font-size: 14px;
-      color: #0f1115;
-      background: var(--accent);
-      border: 0;
-      border-radius: 8px;
-      padding: 10px 16px;
-      cursor: pointer;
-    }
-    button:hover { filter: brightness(1.08); }
-    button:active { transform: translateY(1px); }
-    #joke { margin: 14px 0 0; min-height: 3em; }
-    #joke .fallback { color: var(--dim); }
-    ul { margin: 0; padding-left: 18px; }
-    li { margin: 6px 0; }
-    footer {
-      margin-top: 44px;
-      border-top: 1px solid var(--border);
-      padding-top: 18px;
-      font-size: 13px;
-      color: var(--dim);
-    }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #ffffff;
-        --fg: #16181d;
-        --dim: #5b636e;
-        --accent: #0a7a45;
-        --card: #f4f6f8;
-        --border: #dde1e6;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wetter-Dashboard</title>
+<style>
+  :root {
+    --bg: #0f141b;
+    --panel: #171e28;
+    --panel-2: #1d2531;
+    --line: #26313f;
+    --text: #e6ebf2;
+    --muted: #93a1b3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 20px 40px;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+    justify-content: space-between;
+    max-width: 1180px;
+    margin: 0 auto 20px;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; letter-spacing: .2px; }
+  #stand { margin: 0; color: var(--muted); font-size: 13px; }
+  #stand.err { color: #ff9b8a; }
+  button {
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 9px 16px;
+    cursor: pointer;
+  }
+  button:hover { background: #26303e; }
+  button:disabled { opacity: .55; cursor: default; }
+
+  main { max-width: 1180px; margin: 0 auto; display: grid; gap: 20px; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 16px 14px;
+  }
+  .card.stale { opacity: .72; }
+  .card .city { font-size: 14px; font-weight: 600; }
+  .card .tz { color: var(--muted); font-size: 12px; }
+  .temp-row { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0 2px; }
+  .temp { font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -1px; }
+  .icon { font-size: 26px; line-height: 1.2; }
+  .condition { color: var(--muted); font-size: 13px; }
+  .stale-note { color: #ff9b8a; font-size: 12px; }
+  .meta { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+  .meta div { display: flex; justify-content: space-between; gap: 8px; }
+  .meta span:last-child { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+  }
+  .panel h2 { font-size: 15px; margin: 0 0 4px; font-weight: 650; }
+  .panel .hint { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
+
+  #bars { display: grid; gap: 10px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 64px; align-items: center; gap: 12px; font-size: 13px; }
+  .bar-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .track {
+    position: relative;
+    height: 18px;
+    background: var(--panel-2);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .track .zero {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 1px;
+    background: #5c6b7e;
+  }
+  .bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 4px;
+  }
+  .bar.pos { background: linear-gradient(90deg, #ffd08a, #ff9b4a); }
+  .bar.neg { background: linear-gradient(90deg, #5b93ff, #7fb2ff); }
+  .bar-row .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 760px; }
+  th, td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--panel); }
+  thead th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  thead th .d { display: block; color: #6f7d8f; font-size: 11px; }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: none; }
+  tbody th { font-weight: 500; color: var(--text); }
+  .hi { color: #ffd08a; }
+  .lo { color: #9fd0ff; }
+  .cell-minmax { display: block; }
+  .cell-wx { color: var(--muted); font-size: 11px; }
+  .row-wx { text-align: center; }
+
+  footer {
+    max-width: 1180px;
+    margin: 22px auto 0;
+    color: #6f7d8f;
+    font-size: 12px;
+  }
+  @media (max-width: 520px) {
+    body { padding: 18px 12px 32px; }
+    .temp { font-size: 34px; }
+    .bar-row { grid-template-columns: 110px 1fr 56px; }
+  }
+</style>
 </head>
 <body>
+
+<header>
+  <div>
+    <h1>Wetter-Dashboard</h1>
+    <p id="stand">Lade Daten …</p>
+  </div>
+  <button id="refresh" type="button">Aktualisieren</button>
+</header>
+
 <main>
-  <header>
-    <p class="kicker">github.com/John-Kelsh/public · GitHub Pages</p>
-    <h1>Hier steht <span>index.html</span>. Mehr ist es auch nicht.</h1>
-    <p class="status"><span class="dot" aria-hidden="true"></span> Online · static · ohne Datenbank</p>
-  </header>
+  <section id="cards" class="cards" aria-label="Aktuelle Temperaturen"></section>
 
-  <section>
-    <h2>Uhrzeit, live</h2>
-    <div class="card row">
-      <div class="clock">
-        <span id="zeit">--:--:--</span>
-        <div class="tz" id="ort">Germany</div>
-      </div>
-      <button id="kopie" type="button">Zeit kopieren</button>
+  <section class="panel">
+    <h2>Temperaturen im Vergleich</h2>
+    <p class="hint">Balken Maßstab aus den aktuellen Werten; graue Linie = 0 °C.</p>
+    <div id="bars"></div>
+  </section>
+
+  <section class="panel">
+    <h2>7-Tage-Vorhersage</h2>
+    <p class="hint">Tageshöchst- und -tiefstwerte in der jeweiligen Zonenzeit.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Ort</th>
+            <th scope="col" class="row-wx">Wetter</th>
+            <th scope="col" id="d1"></th>
+            <th scope="col" id="d2"></th>
+            <th scope="col" id="d3"></th>
+            <th scope="col" id="d4"></th>
+            <th scope="col" id="d5"></th>
+            <th scope="col" id="d6"></th>
+            <th scope="col" id="d7"></th>
+          </tr>
+        </thead>
+        <tbody id="days"></tbody>
+      </table>
     </div>
   </section>
-
-  <section>
-    <h2>Witz des Tages</h2>
-    <div class="card">
-      <p id="joke">Lade …</p>
-      <button id="neu" type="button">Anderer Witz</button>
-    </div>
-  </section>
-
-  <section>
-    <h2>Was hier läuft</h2>
-    <ul>
-      <li>Eine einzige HTML-Datei, serverseitig nichts.</li>
-      <li>Kein Build-Schritt, kein Framework, keine Abhängigkeiten.</li>
-      <li>Ein neuer Push auf <code>main</code> liefert die Seite sofort neu aus.</li>
-      <li>Wenn die Seite 404 sagt: meist fehlt <code>index.html</code> im Root oder der Dateiname ist falsch geschrieben.</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>Kleiner Nerd-Witz (seriös)</h2>
-    <p>Ein Programmierer stellt zur Frage: „Warum gehst du immer zu zwei Aufzählungslagen?" — „Weil <code>while (true)</code> mich nie loslässt."</p>
-    <p>Und noch eins: <code>git commit -m "fix"</code> ist ein Versprechen, kein Ergebnis.</p>
-  </section>
-
-  <footer>
-    <p>
-      Stand: heute. Gebaut von einem SSH-Deploy-Key auf einem entfernten Server,
-      gepusht per Git, ausgeliefert von GitHub Pages. Kein Tracking, keine Cookies.
-    </p>
-    <p>
-      <a href="https://github.com/John-Kelsh/public">Quellcode auf GitHub</a>
-    </p>
-  </footer>
 </main>
 
+<footer>
+  Daten: Open-Meteo (CC BY 4.0) · automatische Aktualisierung alle 5 Minuten
+</footer>
+
 <script>
-  var witze = [
-    "Warum können Programmierer nicht schlafen? Weil sie die while-Schleife nie abschließen können.",
-    "Ein SQL-Ingenieur wird gefragt: „Kaffee oder Tee?” — Antwort: „SELECT * FROM Getraenke;”",
-    "Warum hat der Mensch den Taschenrechner erfunden? Um aufzutreiben, ohne zu warten.",
-    "Zwei Programmierer gehen essen. Eine fragt: „Was willst du?” Antwort: „Ich lasse mich entscheiden — ich bin ein Parameter ohne Default.”",
-    "Was sagt eine Datei zur anderen? „Ich merke, du hast eine Endlosschleife geschrieben.”",
-    "Warum sind Git-Nutzer so entspannt? Weil sie denken, alles ist nur ein commit weg.",
-    "Ein Code-Reviewer liest: „Das läuft doch.” — Und läuft es? „Läuft. Seit drei Tagen.”"
+(function () {
+  "use strict";
+
+  var CITIES = [
+    { name: "Karlsruhe", lat: 49.01082, lon: 8.409113 },
+    { name: "Eggenstein-Leopoldshafen", lat: 49.14962, lon: 8.613649 },
+    { name: "Wilferdingen", lat: 47.657036, lon: 8.537597 },
+    { name: "Astana", lat: 51.142353, lon: 71.41831 },
+    { name: "Karaganda", lat: 49.806675, lon: 73.125 }
   ];
 
-  function zeitAktuell() {
-    var jetzt = new Date();
-    var lokal = new Intl.DateTimeFormat("de-DE", {
-      hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-    }).format(jetzt);
-    document.getElementById("zeit").textContent = lokal;
+  var ENDPOINT = "https://api.open-meteo.com/v1/forecast";
+  var REFRESH_MS = 5 * 60 * 1000;
+
+  var WEATHER = {
+    0: ["Klar", "☀️"],
+    1: ["Überwiegend klar", "🌤️"],
+    2: ["Teils bewölkt", "⛅"],
+    3: ["Bewölkt", "☁️"],
+    45: ["Nebel", "🌫️"],
+    48: ["Nebel mit Reif", "🌫️"],
+    51: ["Schauer leicht", "🌦️"],
+    53: ["Schauer", "🌦️"],
+    55: ["Schauer stark", "🌧️"],
+    56: ["Schneemischung leicht", "🌨️"],
+    57: ["Schneemischung", "🌨️"],
+    61: ["Regen leicht", "🌧️"],
+    63: ["Regen", "🌧️"],
+    65: ["Regen stark", "🌧️"],
+    66: ["Gleiß", "🌧️"],
+    67: ["Gleiß stark", "🌧️"],
+    71: ["Schnee leicht", "🌨️"],
+    73: ["Schnee", "❄️"],
+    75: ["Schneesturm", "❄️"],
+    77: ["Schneekörnchen", "❄️"],
+    80: ["Schauer leicht", "🌦️"],
+    81: ["Schauer", "🌧️"],
+    82: ["Schauer stark", "⛈️"],
+    85: ["Schneeschauer leicht", "🌨️"],
+    86: ["Schneeschauer", "❄️"],
+    95: ["Gewitter", "⛈️"],
+    96: ["Gewitter mit Hagel", "⛈️"],
+    99: ["Gewitter mit Hagel", "⛈️"]
+  };
+
+  var fmt1 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
+  var fmt0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
+  var fmtDay = new Intl.DateTimeFormat("de-DE", { weekday: "short" });
+  var fmtDate = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit" });
+  var fmtStamp = new Intl.DateTimeFormat("de-DE", { dateStyle: "short", timeStyle: "short" });
+
+  // Einmaliger Stand aus dem letzten funktionierenden Abruf; erlaubt eine
+  // sinnvolle Anzeige, wenn der Dienst für einen Moment nicht erreichbar ist.
+  var FALLBACK = [
+    { city: { name: "Karlsruhe", abbr: "GMT+1" }, time: "2026-12-16T22:00", temp: 2.6, feels: 0.4, code: 45, wind: 2.9,
+      daily: { time: ["2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"], weather_code: [45,45,61,61,61,61,61], max: [10.6,9.8,9.2,9.8,9.0,8.4,6.9], min: [2.5,1.0,3.5,3.4,5.1,4.6,2.5] } },
+    { city: { name: "Eggenstein-Leopoldshafen", abbr: "GMT+1" }, time: "2026-12-16T22:00", temp: 1.4, feels: -1.3, code: 45, wind: 5.7,
+      daily: { time: ["2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"], weather_code: [45,45,61,61,61,3,61], max: [10.4,9.1,9.4,9.8,8.4,8.7,7.5], min: [1.2,-0.2,5.2,4.3,5.5,3.4,2.8] } },
+    { city: { name: "Wilferdingen", abbr: "GMT+1" }, time: "2026-12-16T22:00", temp: 1.0, feels: -1.7, code: 45, wind: 5.1,
+      daily: { time: ["2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22"], weather_code: [51,45,61,80,61,45,61], max: [5.5,4.6,6.6,5.2,4.6,5.8,3.6], min: [0.9,0.5,1.4,1.1,0.8,-0.4,-1.6] } },
+    { city: { name: "Astana", abbr: "GMT+5" }, time: "2026-12-17T02:00", temp: -24.8, feels: -29.5, code: 0, wind: 5.0,
+      daily: { time: ["2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23"], weather_code: [0,3,3,73,71,3,71], max: [-18.3,-16.3,-11.5,-9.6,-10.3,-11.7,-10.7], min: [-25.0,-21.0,-21.2,-11.9,-15.3,-16.2,-13.6] } },
+    { city: { name: "Karaganda", abbr: "GMT+5" }, time: "2026-12-17T02:00", temp: -20.7, feels: -25.8, code: 0, wind: 7.4,
+      daily: { time: ["2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23"], weather_code: [0,0,3,71,71,3,71], max: [-11.9,-11.6,-10.9,-12.2,-11.8,-14.3,-12.3], min: [-21.8,-18.1,-19.4,-14.9,-18.1,-18.2,-15.1] } }
+  ];
+
+  var cache = {};
+
+  function weatherInfo(code) {
+    if (code === null || code === undefined) return { text: "–", icon: "–" };
+    var entry = WEATHER[code];
+    return entry ? { text: entry[0], icon: entry[1] } : { text: "Unbekannt", icon: "❓" };
   }
 
-  function witzeAuswahl() {
-    var el = document.getElementById("joke");
-    if (!witze.length) {
-      el.innerHTML = '<span class="fallback">Keine Witze mehr im Speicher — echte Langeweile.</span>';
-      return;
+  function urlFor(city) {
+    return ENDPOINT +
+      "?latitude=" + city.lat +
+      "&longitude=" + city.lon +
+      "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
+      "&timezone=auto&forecast_days=7";
+  }
+
+  function normalise(json, name) {
+    return {
+      city: { name: name, abbr: json.timezone_abbreviation },
+      time: json.current.time,
+      temp: json.current.temperature_2m,
+      feels: json.current.apparent_temperature,
+      code: json.current.weather_code,
+      wind: json.current.wind_speed_10m,
+      daily: {
+        time: json.daily.time,
+        weather_code: json.daily.weather_code,
+        max: json.daily.temperature_2m_max,
+        min: json.daily.temperature_2m_min
+      }
+    };
+  }
+
+  function cardHtml(d, stale) {
+    var info = weatherInfo(d.code);
+    var firstHi = d.daily && d.daily.max[0] !== undefined ? fmt1.format(d.daily.max[0]) : "–";
+    var firstLo = d.daily && d.daily.min[0] !== undefined ? fmt1.format(d.daily.min[0]) : "–";
+    return '<article class="card' + (stale ? " stale" : "") + '">' +
+      '<div class="city">' + d.city.name + '</div>' +
+      '<div class="tz">' + d.city.abbr + ' · Stand ' + d.time + ' Uhr</div>' +
+      '<div class="temp-row">' +
+        '<span class="temp">' + fmt1.format(d.temp) + ' °C</span>' +
+        '<span class="icon" aria-hidden="true">' + info.icon + '</span>' +
+      '</div>' +
+      '<div class="condition">' + info.text + '</div>' +
+      (stale ? '<div class="stale-note">Stand ist älter als die letzte vollständige Aktualisierung</div>' : '') +
+      '<div class="meta">' +
+        '<div><span>Gefühlt</span><span>' + fmt1.format(d.feels) + ' °C</span></div>' +
+        '<div><span>Wind</span><span>' + fmt0.format(d.wind) + ' km/h</span></div>' +
+        '<div><span>Heute hoch / tief</span><span>' + firstHi + ' / ' + firstLo + ' °C</span></div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderBars(items) {
+    var el = document.getElementById("bars");
+    if (!items.length) { el.innerHTML = ""; return; }
+
+    var temps = items.map(function (d) { return d.temp; });
+    var lo = Math.min.apply(null, temps.concat([0]));
+    var hi = Math.max.apply(null, temps.concat([0]));
+    var span = Math.max(hi - lo, 1);
+    var zeroPct = ((0 - lo) / span) * 100;
+
+    var sorted = items.slice().sort(function (a, b) { return b.temp - a.temp; });
+
+    el.innerHTML = sorted.map(function (d) {
+      var v = d.temp;
+      var width = Math.abs(v) / span * 100;
+      var left = v >= 0 ? zeroPct : zeroPct - width;
+      var right = v >= 0 ? zeroPct + width : zeroPct;
+      var start = Math.max(0, left);
+      var length = Math.max(0, Math.min(100, right) - start);
+      return '<div class="bar-row">' +
+        '<span class="name">' + d.city.name + '</span>' +
+        '<span class="track"><span class="zero" style="left:' + zeroPct + '%"></span>' +
+          '<span class="bar ' + (v >= 0 ? "pos" : "neg") + '" style="left:' + start + '%;width:' + length + '%"></span>' +
+        '</span>' +
+        '<span class="val">' + fmt1.format(v) + ' °C</span>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderTable(items) {
+    var first = items.find(function (d) { return d.daily && d.daily.time && d.daily.time.length; });
+    var days = first ? first.daily : null;
+    if (!days) return;
+
+    ["d1", "d2", "d3", "d4", "d5", "d6", "d7"].forEach(function (id, i) {
+      var d = new Date(days.time[i] + "T12:00:00");
+      document.getElementById(id).innerHTML =
+        fmtDay.format(d) + '<br><span class="d">' + fmtDate.format(d) + '</span>';
+    });
+
+    document.getElementById("days").innerHTML = items.map(function (d) {
+      var dl = d.daily || { time: [], weather_code: [], max: [], min: [] };
+      var cells = dl.time.map(function (_, i) {
+        var wx = weatherInfo(dl.weather_code[i]);
+        var hi = dl.max[i];
+        var lo = dl.min[i];
+        return '<td><span class="cell-wx" aria-hidden="true">' + wx.icon + '</span>' +
+          '<span class="cell-minmax"><span class="hi">' + fmt1.format(hi) + '</span> / <span class="lo">' + fmt1.format(lo) + '</span> °C</span></td>';
+      });
+      return '<tr><th scope="row">' + d.city.name + '</th>' +
+        '<td class="row-wx">' + weatherInfo(d.code).icon + '</td>' + cells.join("") + '</tr>';
+    }).join("");
+  }
+
+  function render(items, staleFlags) {
+    renderBars(items);
+    renderTable(items);
+    document.getElementById("cards").innerHTML = items.map(function (d, i) {
+      return cardHtml(d, !!staleFlags[i]);
+    }).join("");
+  }
+
+  function setStand(text, isError) {
+    var el = document.getElementById("stand");
+    el.textContent = text;
+    el.classList.toggle("err", !!isError);
+  }
+
+  function fallbackFor(name) {
+    for (var i = 0; i < FALLBACK.length; i++) {
+      if (FALLBACK[i].city.name === name) return FALLBACK[i];
     }
-    var w = witze[Math.floor(Math.random() * witze.length)];
-    el.textContent = w;
+    return null;
   }
 
-  function kopieren() {
-    var text = document.getElementById("zeit").textContent;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        document.getElementById("kopie").textContent = "Kopiert!";
-      }).catch(fallbackKopie);
-    } else {
-      fallbackKopie();
-    }
+  function load() {
+    var btn = document.getElementById("refresh");
+    btn.disabled = true;
+
+    var results = CITIES.map(function (city) {
+      return fetch(urlFor(city), { cache: "no-store" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function (json) {
+          cache[city.name] = normalise(json, city.name);
+          return cache[city.name];
+        })
+        .catch(function () {
+          return null;
+        });
+    });
+
+    Promise.all(results).then(function (got) {
+      var items = [];
+      var staleFlags = [];
+      var fresh = 0;
+      var missing = 0;
+
+      CITIES.forEach(function (city, i) {
+        if (got[i]) {
+          items.push(got[i]);
+          staleFlags.push(false);
+          fresh++;
+          return;
+        }
+        var saved = cache[city.name];
+        var fb = saved || fallbackFor(city.name);
+        if (fb) {
+          items.push(JSON.parse(JSON.stringify(fb)));
+          staleFlags.push(true);
+        } else {
+          items.push(null);
+          staleFlags.push(true);
+          missing++;
+        }
+      });
+
+      var visible = [];
+      var flags = [];
+      items.forEach(function (d, i) {
+        if (d) { visible.push(d); flags.push(staleFlags[i]); }
+      });
+
+      if (!visible.length) {
+        setStand("Keine Daten verfügbar – Wetterdienst nicht erreichbar und kein gespeicherter Stand vorhanden", true);
+        btn.disabled = false;
+        return;
+      }
+
+      render(visible, flags);
+
+      if (fresh === 0) {
+        setStand("Keine neuen Daten vom Wetterdienst – Anzeige aus dem letzten Stand (Stand: " + visible[0].time + " Uhr)", true);
+      } else if (fresh < CITIES.length) {
+        setStand("Stand: " + fmtStamp.format(new Date()) + " · " + fresh + " von " + CITIES.length +
+          " Orte aktuell, " + (CITIES.length - fresh) + " älter", false);
+      } else {
+        setStand("Stand: " + fmtStamp.format(new Date()) + " · " + fresh + " von " + CITIES.length + " Orte aktuell", false);
+      }
+      btn.disabled = false;
+    }).catch(function (e) {
+      console.error(e);
+      setStand("Update fehlgeschlagen – bitte „Aktualisieren“ erneut versuchen", true);
+      btn.disabled = false;
+    });
   }
 
-  function fallbackKopie() {
-    var auswahl = window.getSelection();
-    auswahl.removeAllRanges();
-    var range = document.createRange();
-    range.selectNodeContents(document.getElementById("zeit"));
-    auswahl.addRange(range);
-    document.getElementById("kopie").textContent = "Markiert — mit Ctrl/Cmd+C kopieren.";
-  }
-
-  zeitAktuell();
-  setInterval(zeitAktuell, 1000);
-  witzeAuswahl();
-
-  document.getElementById("neu").addEventListener("click", witzeAuswahl);
-  document.getElementById("kopie").addEventListener("click", kopieren);
+  document.getElementById("refresh").addEventListener("click", load);
+  load();
+  setInterval(load, REFRESH_MS);
+})();
 </script>
 </body>
 </html>
